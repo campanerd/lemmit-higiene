@@ -1,7 +1,8 @@
 namespace LemmitHigiene.App;
 
+using Dapper;
 using DotNetEnv;
-using LemmitHigiene.App.automation.send_files_for_enrichment;
+using LemmitHigiene.App.infra.db;
 
 public class Main
 {
@@ -9,6 +10,10 @@ public class Main
     {
         Env.Load();
 
-        new send_files_for_enrichment_automation().executar();
+        // Teste de conexão com o banco
+        using var connection = db_connection.criar();
+        var versao = connection.QuerySingle<string>("SELECT @@VERSION");
+        Console.WriteLine("Conectado ao banco!");
+        Console.WriteLine(versao);
     }
 }
