@@ -9,6 +9,6 @@ public class Main
     {
         Env.TraversePath().Load();
 
-        new send_files_for_enrichment_automation().executar();
+        new SendFilesForEnrichmentAutomation().Executar();
     }
 }

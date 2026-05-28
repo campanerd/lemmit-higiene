@@ -4,13 +4,24 @@ using Dapper;
 using LemmitHigiene.App.core.model;
 using Microsoft.Data.SqlClient;
 
-public class higienizacao_repository
+public class HigienizacaoRepository
 {
     private readonly SqlConnection _connection;
 
-    public higienizacao_repository(SqlConnection connection)
+    public HigienizacaoRepository(SqlConnection connection)
     {
         _connection = connection;
+    }
+
+    public void marcar_enviada()
+    {
+        var lote = $"telefone-plus_{DateTime.Now:yyyyMMdd}";
+        _connection.Execute(@"
+            EXEC dbo.sp_marcar_higienizacao_telefone_plus_enviada
+                @lote_higienizacao = @lote
+        ", new { lote });
+
+        Console.WriteLine($"Higienização marcada como enviada — lote: {lote}");
     }
 
     public long registrar_lote(string nomeArquivo, int qtdLinhas)
@@ -23,7 +34,7 @@ public class higienizacao_repository
                 @usuario_importacao   = @usuario_importacao
         ", new
         {
-            id_layout           = 5,
+            id_layout           = 2,
             nome_arquivo        = nomeArquivo,
             qtd_linhas          = qtdLinhas,
             usuario_importacao  = "AUTOMACAO_LEMIT_SFTP"
@@ -43,5 +54,24 @@ public class higienizacao_repository
             FROM dbo.vw_higienizacao_saida_telefone_plus
             ORDER BY data_entrada
         ").ToList();
+    }
+    
+    public void processar_retorno(long idLote)
+    {
+        _connection.Execute(@"
+            EXEC dbo.sp_higienizacao_processar_retorno_automacao
+                @id_lote                    = @id_lote,
+                @canal                      = @canal,
+                @tipo_entrada               = @tipo_entrada,
+                @data_enviado_higienizacao  = @data_enviado_higienizacao
+        ", new
+        {
+            id_lote                   = idLote,
+            canal                     = "DISCADOR",
+            tipo_entrada              = "AUTOMATICA",
+            data_enviado_higienizacao = DateTime.Now.ToString("yyyy-MM-dd")
+        });
+
+        Console.WriteLine($"Retorno processado — id_lote: {idLote}");
     }
 }
