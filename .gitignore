@@ -4,6 +4,7 @@
 bin/
 obj/
 out/
+target/
 
 
 # Rider / JetBrains
@@ -18,9 +19,8 @@ out/
 *.userosscache
 *.sln.docstates
 
-# ============================
+
 # .NET
-# ============================
 *.dll
 *.exe
 *.pdb
@@ -36,9 +36,7 @@ artifacts/
 packages/
 nuget.config
 
-# ============================
 # Logs e temporários
-# ============================
 *.log
 *.tmp
 *.temp

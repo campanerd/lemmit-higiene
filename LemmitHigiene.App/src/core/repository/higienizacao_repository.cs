@@ -1,8 +1,9 @@
+using LemmitHigiene.App.core.model;
+
 namespace LemmitHigiene.App.core.repository;
 
 using Dapper;
 using Microsoft.Data.SqlClient;
-using LemmitHigiene.App.core.model;
 
 public class higienizacao_repository
 {
@@ -18,8 +19,10 @@ public class higienizacao_repository
         return _connection.Query<higienizacao_saida>(@"
             SELECT
                 cpf,
-                telefone
+                LEFT(RTRIM(LTRIM(telefone)), 2) AS ddd,
+                SUBSTRING(RTRIM(LTRIM(telefone)), 3, LEN(RTRIM(LTRIM(telefone)))) AS telefone
             FROM dbo.vw_higienizacao_saida_telefone_plus
+            ORDER BY data_entrada
         ").ToList();
     }
 }

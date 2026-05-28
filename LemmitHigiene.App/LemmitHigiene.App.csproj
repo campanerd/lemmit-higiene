@@ -5,7 +5,7 @@
         <TargetFramework>net10.0</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
-        <RootNamespace>LemmitHigiene.Console</RootNamespace>
+        <RootNamespace>LemmitHigiene.App</RootNamespace>
     </PropertyGroup>
 
     <ItemGroup>
@@ -16,12 +16,6 @@
       <PackageReference Include="SSH.NET" Version="2025.1.0" />
     </ItemGroup>
 
-    <!-- Copia o .env para a pasta de build automaticamente -->
-    <ItemGroup>
-      <None Update=".env">
-        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-      </None>
-    </ItemGroup>
     <ItemGroup>
       <Folder Include="src\configuration\" />
       <Folder Include="src\core\model\" />
