@@ -30,6 +30,38 @@ public class sftp_action
         client.Disconnect();
     }
 
+    public void aguardar_e_baixar_retorno(string caminhoRemoto, string caminhoLocal, string nomeArquivo)
+    {
+        Console.WriteLine($"Aguardando retorno de: {nomeArquivo}");
+
+        while (true)
+        {
+            using var client = new SftpClient(_host, _port, _user, _password);
+            client.Connect();
+
+            var arquivoRetorno = client.ListDirectory(caminhoRemoto)
+                .FirstOrDefault(f => !f.IsDirectory && f.Name.Contains(nomeArquivo));
+
+            if (arquivoRetorno != null)
+            {
+                Directory.CreateDirectory(caminhoLocal);
+                var nomeLocal    = $"retorno_{nomeArquivo}";
+                var destinoLocal = Path.Combine(caminhoLocal, nomeLocal);
+
+                using var stream = File.Create(destinoLocal);
+                client.DownloadFile(arquivoRetorno.FullName, stream);
+
+                Console.WriteLine($"Retorno baixado: {destinoLocal}");
+                client.Disconnect();
+                break;
+            }
+
+            client.Disconnect();
+            Console.WriteLine($"Arquivo não encontrado. Tentando novamente em 30 segundos...");
+            Thread.Sleep(TimeSpan.FromSeconds(30));
+        }
+    }
+
     public void listar_arquivos(string caminho)
     {
         using var client = new SftpClient(_host, _port, _user, _password);
