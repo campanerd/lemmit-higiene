@@ -32,33 +32,35 @@ public class send_files_for_enrichment_automation
         var retornoCaminho = Environment.GetEnvironmentVariable("SFTP_RETURN_PATH") ?? throw new Exception("SFTP_RETURN_PATH não definido no .env");
         sftp.aguardar_e_baixar_retorno(retornoCaminho, localPath, nomeArquivo);
 
-        // 5. Lê o arquivo de retorno
+        // 5. Lê o arquivo de retorno (CPF;DDD;Telefone;TipoTelefone;Ranking;Score)
         var nomeRetorno  = $"retorno_{nomeArquivo}";
         var arquivoLocal = Path.Combine(localPath, nomeRetorno);
         var linhas       = File.ReadAllLines(arquivoLocal)
-                               .Skip(1) // ignora cabeçalho
+                               .Skip(1)
                                .Where(l => !string.IsNullOrWhiteSpace(l))
                                .ToList();
 
-        var repository = new higienizacao_repository(connection);
-
         // 6. Registra o lote e obtém o id_lote
-        var idLote = repository.registrar_lote(nomeRetorno, linhas.Count);
+        var idLote = new higienizacao_repository(connection).registrar_lote(nomeRetorno, linhas.Count);
 
-        // 7. Monta e insere os itens na staging
+        // 7. Monta e insere os itens na staging via EF Core
+        // col[0]=CPF, col[1]=DDD, col[2]=Telefone, col[3]=TipoTelefone, col[4]=Ranking, col[5]=Score
+        var props = Enumerable.Range(1, 100)
+            .Select(i => typeof(TbHigienizacaoStg).GetProperty($"Col{i:D3}"))
+            .ToArray();
+
         var itens = linhas.Select((linha, index) =>
         {
-            var colunas = linha.Split(';').Select(c => c.Trim('"')).ToArray();
-            return new higienizacao_stg
-            {
-                id_lote  = idLote,
-                nr_linha = index + 1,
-                col_001  = colunas.Length > 0 ? colunas[0] : null,
-                col_002  = colunas.Length > 1 ? colunas[1] : null,
-                col_003  = colunas.Length > 2 ? colunas[2] : null
-            };
+            var col  = linha.Split(';').Select(c => c.Trim('"')).ToArray();
+            var item = new TbHigienizacaoStg { IdLote = idLote, NrLinha = index + 1 };
+
+            for (var i = 0; i < props.Length; i++)
+                props[i]?.SetValue(item, col.ElementAtOrDefault(i));
+
+            return item;
         }).ToList();
 
-        repository.inserir_stg(itens);
+        using var ctx = AppDbContext.criar();
+        new higienizacao_stg_repository(ctx).inserir_lote(itens);
     }
 }

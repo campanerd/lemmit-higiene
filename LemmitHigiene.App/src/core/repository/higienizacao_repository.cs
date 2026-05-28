@@ -1,8 +1,7 @@
-using LemmitHigiene.App.core.model;
-
 namespace LemmitHigiene.App.core.repository;
 
 using Dapper;
+using LemmitHigiene.App.core.model;
 using Microsoft.Data.SqlClient;
 
 public class higienizacao_repository
@@ -14,9 +13,9 @@ public class higienizacao_repository
         _connection = connection;
     }
 
-    public int registrar_lote(string nomeArquivo, int qtdLinhas)
+    public long registrar_lote(string nomeArquivo, int qtdLinhas)
     {
-        var resultado = _connection.QuerySingle<int>(@"
+        var resultado = _connection.QuerySingle<long>(@"
             EXEC dbo.sp_higienizacao_criar_lote_automacao
                 @id_layout            = @id_layout,
                 @nome_arquivo         = @nome_arquivo,
@@ -32,18 +31,6 @@ public class higienizacao_repository
 
         Console.WriteLine($"Lote registrado — id_lote: {resultado} | arquivo: {nomeArquivo} | linhas: {qtdLinhas}");
         return resultado;
-    }
-
-    public void inserir_stg(List<higienizacao_stg> itens)
-    {
-        _connection.Execute(@"
-            INSERT INTO PLANEJAMENTO.dbo.tb_higienizacao_stg
-                (id_lote, nr_linha, col_001, col_002, col_003)
-            VALUES
-                (@id_lote, @nr_linha, @col_001, @col_002, @col_003)
-        ", itens);
-
-        Console.WriteLine($"Staging preenchida — {itens.Count} linhas inseridas.");
     }
 
     public List<higienizacao_saida> get_saida_telefone_plus()
