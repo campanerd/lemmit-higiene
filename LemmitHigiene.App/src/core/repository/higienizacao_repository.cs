@@ -56,6 +56,13 @@ public class HigienizacaoRepository
         ").ToList();
     }
     
+    public List<IDictionary<string, object>> get_telefone_para_crm()
+    {
+        return _connection.Query("SELECT * FROM dbo.vw_higienizacao_telefone_para_crm")
+            .Select(row => (IDictionary<string, object>)row)
+            .ToList();
+    }
+
     public void processar_retorno(long idLote)
     {
         _connection.Execute(@"

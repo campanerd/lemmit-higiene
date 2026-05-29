@@ -67,5 +67,11 @@ public class SendFilesForEnrichmentAutomation
 
         // 9. Processa o retorno no banco
         new HigienizacaoRepository(connection).processar_retorno(idLote);
+
+        // 10. Exporta view de CRM para CSV
+        var registrosCrm = new HigienizacaoRepository(connection).get_telefone_para_crm();
+        var nomeCrm      = $"crm_telefone_{dataHora}.csv";
+        var csvCrm       = Path.Combine(localPath, nomeCrm);
+        new csv_action().gerar(registrosCrm, csvCrm);
     }
 }
